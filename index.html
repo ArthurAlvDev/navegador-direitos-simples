@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navegador de Direitos Simples — OlacDev</title>
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #475569; --primary: #0f766e; --border: #cbd5e1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    main { max-width: 820px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { font-size: 1.75rem; margin-bottom: 8px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input[type="number"] { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; margin-bottom: 12px; }
+    button { background: var(--primary); color: #fff; border: 0; padding: 12px 18px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+    .ok { background: #dcfce7; color: #166534; }
+    .warn { background: #fef3c7; color: #92400e; }
+    footer { text-align: center; padding: 24px 16px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--border); }
+    footer a { color: var(--primary); font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Navegador de Direitos Simples</h1>
+    <p>Simule em linguagem simples quais benefícios públicos sua família pode solicitar e veja a lista de documentos.</p>
+    <section class="card">
+      <label for="income">Renda total da casa por mês (R$)</label>
+      <input id="income" type="number" min="0" value="1200" />
+      <label for="members">Quantas pessoas moram na casa?</label>
+      <input id="members" type="number" min="1" value="4" />
+      <label><input id="cad" type="checkbox" checked /> Já temos CadÚnico atualizado</label>
+      <br /><br />
+      <button id="btn" type="button">Verificar Direitos</button>
+    </section>
+    <section id="results" aria-live="polite"></section>
+  </main>
+  <footer>
+    Made by <a href="https://olacdev.com/" target="_blank" rel="noopener noreferrer">OlacDev</a>
+  </footer>
+  <script type="module">
+    import { evaluateEligibility } from './app.js';
+    const btn = document.getElementById('btn');
+    const results = document.getElementById('results');
+    function render() {
+      const familyIncome = Number(document.getElementById('income').value);
+      const familyMembers = Number(document.getElementById('members').value);
+      const hasCadUnico = document.getElementById('cad').checked;
+      const list = evaluateEligibility({ familyIncome, familyMembers, hasCadUnico });
+      results.innerHTML = list.map((b) => `
+        <article class="card">
+          <h3>${b.name}</h3>
+          <span class="badge ${b.readyToApply ? 'ok' : 'warn'}">
+            ${b.readyToApply ? 'Elegível para solicitar' : (b.eligibleByIncome ? 'Falta CadÚnico' : 'Acima da faixa de renda')}
+          </span>
+          <p>${b.summary}</p>
+          <p><strong>Onde pedir:</strong> ${b.where}</p>
+          <p><strong>Documentos:</strong> ${b.docs.join(', ')}</p>
+        </article>
+      `).join('');
+    }
+    btn.addEventListener('click', render);
+    render();
+  </script>
+</body>
+</html>
