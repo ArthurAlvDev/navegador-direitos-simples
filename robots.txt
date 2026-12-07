@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://direitos.olacdev.com/sitemap.xml
